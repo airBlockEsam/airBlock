@@ -45,7 +45,7 @@ input,select{padding:9px;border:1px solid var(--bd);border-radius:6px;background
 .fl{position:absolute;right:14px;top:34%;display:flex;flex-direction:column;gap:12px}
 .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:#bdbdbd;font-size:28px;padding:0;color:#fff}
 .fab.on{background:#2e9a3f}
-#cm{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}#cm[hidden]{display:none}.mb{background:#fff;border-radius:8px;padding:18px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}.mb textarea{font:inherit;padding:9px;border:1px solid var(--bd);border-radius:6px;resize:vertical}
+#cm,#bm{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}#cm[hidden],#bm[hidden]{display:none}.mb h2{margin:0;font-size:20px}.mb p{margin:0}.mb{background:#fff;border-radius:8px;padding:18px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}.mb textarea{font:inherit;padding:9px;border:1px solid var(--bd);border-radius:6px;resize:vertical}
 #sp{position:fixed;inset:0;z-index:50;background:#ffffff;transition:opacity .35s}#sp.o{opacity:0;pointer-events:none}#sp img{width:100%;height:100%;object-fit:contain;display:block}@media (prefers-reduced-motion:reduce){#sp{transition:none}}
 .mt{flex:1;min-width:0}.nm{font-weight:500}.by{color:var(--mut);font-size:13px}
 .tgs{display:flex;flex-wrap:wrap;gap:0 8px;height:1.35em;overflow:hidden;font-size:12px;line-height:1.35;color:#007BC4}.tgs span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -64,13 +64,14 @@ input,select{padding:9px;border:1px solid var(--bd);border-radius:6px;background
 <div id="sp" aria-hidden="true"><img src="splash.jpg" alt=""></div>
 <header><button id="cb" aria-label="Laisser un commentaire"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button><button id="mn" aria-label="Retour" hidden>←</button><span id="ti" class="brand"><span>air</span>Block</span><span id="dev"></span></header>
 <form id="lf"><input id="le" type="email" placeholder="Email" autocomplete="username"><input id="lp" type="password" placeholder="Mot de passe" autocomplete="current-password"><button class="yb">Connexion</button></form>
+<div id="bm" hidden><div class="mb" role="dialog" aria-modal="true" aria-labelledby="bt"><h2 id="bt">Version bêta</h2><p>airBlock est une <b>version bêta préliminaire</b>.</p><p>Tous les blocs seront mis à jour lors de la nouvelle ouverture, après le contest de blocs du <b>lundi 14 décembre</b>.</p><p>Tous tes retours sont les bienvenus : suggestions, idées, bugs… Tu peux les envoyer directement depuis le site, en appuyant sur l’icône message <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#007BC4" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><path d="M4 5h16v11H9l-5 4z"/></svg> en haut à gauche.</p><div class="row" style="margin:6px 0 0"><button class="yb" id="bk">J’ai compris</button></div></div></div>
 <div id="cm" hidden><div class="mb" role="dialog" aria-label="Laisser un commentaire"><b>Ton avis nous aide</b><p class="mut">Suggestion, idée ou bug : écris-le ici. Le message est anonyme, aucun nom ni identifiant n’est enregistré.</p><select id="ct" aria-label="Type de message"><option>Suggestion</option><option>Bug</option><option>Autre</option></select><textarea id="cx" rows="5" maxlength="1000" placeholder="Ton message…"></textarea><div class="row" style="margin:8px 0 0"><button class="yb" id="cs">Envoyer</button><button id="cq">Fermer</button></div><div class="mut" id="cr" role="status"></div></div></div>
 <main id="app"><p class="mut pd">Chargement…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-setTimeout(()=>{const p=$('#sp');p.classList.add('o');setTimeout(()=>p.remove(),400)},1000);
+setTimeout(()=>{const p=$('#sp');p.classList.add('o');setTimeout(()=>{p.remove();$('#bm').hidden=false;$('#bk').focus()},400)},1000);
 const allTags=()=>{const m={};P.forEach(p=>(p.tags||[]).forEach(t=>m[t]=(m[t]||0)+1));return Object.keys(m).sort((a,b)=>m[b]-m[a]||a.localeCompare(b,'fr'))};
 const normTag=t=>String(t||'').replace(/[#,;]/g,' ').replace(/\s+/g,' ').trim().toLowerCase().slice(0,24);
 const nm=p=>p.name==='Sans nom'?'':p.name||'';
@@ -379,6 +380,9 @@ db={
 assets={upload:async b=>{const n=Date.now()+'-'+Math.random().toString(36).slice(2)+'.jpg';
   const{error}=await sb.storage.from('photos').upload(n,b,{contentType:'image/jpeg'});if(error)throw error;
   return{url:sb.storage.from('photos').getPublicUrl(n).data.publicUrl}}};
+$('#bk').addEventListener('click',()=>{$('#bm').hidden=true});
+$('#bm').addEventListener('click',e=>{if(e.target.id==='bm')$('#bm').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#bm').hidden=true;$('#cm').hidden=true}});
 $('#cb').addEventListener('click',()=>{$('#cr').textContent='';$('#cm').hidden=false;$('#cx').focus()});
 $('#cq').addEventListener('click',()=>{$('#cm').hidden=true});
 $('#cs').addEventListener('click',async()=>{const t=$('#cx').value.trim();if(!t){$('#cr').textContent='Écris un message avant d’envoyer.';return}
