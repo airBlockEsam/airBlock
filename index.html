@@ -86,14 +86,15 @@ const secs=()=>[...S].sort((a,b)=>(a.n||1e9)-(b.n||1e9)||String(a.id).localeComp
 const num=id=>{const s=S.find(x=>x.id===id);return s&&s.n||'?'};
 const cur=()=>S.find(x=>x.n===v.sn);
 const seg=s=>{if(s.a&&s.b)return[s.a,s.b];const i=num(s.id)-1,x=6+(i%8)*11,y=56-Math.floor(i/8)*8;return[[x,y],[x+9,y]]};
-const rc=c=>c==='blanc'?'#fff':CL[c]||'#999';
+const rc=c=>c==='blanc'?'#ffffff':CL[c]||'#999';
+const secsOf=p=>p.secs&&p.secs.length?p.secs:[num(p.sid)];
 
-const SEC=['M80 232V150H400L535 68H588','M600 68H772','M782 68H938L1003 130','M1008 140L1092 222H1200L1316 185','M1328 182L1452 145L1706 163','M1716 168L1742 170L1762 135L1912 146','M1928 148H1990V452'];
-const LP=[[240,112],[686,34],[860,34],[1146,274],[1400,124],[1840,104],[1930,330]];
+const SEC=["M605 76L595 54L578 67L573 68L550 85L535 92L534 95L531 95L519 105L505 111L502 115L453 146L79 146L78 249L99 249L100 167L457 167L460 169Z", "M873 74L873 51L871 50L604 51L614 75Z", "M885 51L886 74L1008 74L1013 71L1054 71L1126 143L1143 130L1143 127L1069 51Z", "M1138 148L1138 155L1154 168L1182 198L1185 198L1187 203L1237 252L1249 250L1249 228L1243 226L1156 138L1145 141Z", "M1498 208L1490 190L1487 189L1481 193L1451 200L1442 205L1435 205L1432 208L1366 228L1258 228L1258 250L1362 250L1365 253L1379 247L1402 242L1403 239L1436 231L1436 229L1460 224L1486 214L1493 214L1497 212Z", "M1502 190L1507 198L1507 203L1514 207L1537 198L1559 194L1560 191L1592 183L1593 180L1599 180L1602 177L1617 175L1647 165L1718 167L1730 170L1755 170L1760 173L1791 173L1807 176L1867 179L1870 157L1850 154L1819 154L1817 151L1786 151L1773 148L1679 143L1678 141L1648 140L1618 148L1615 151L1608 151L1607 154L1601 154L1598 157L1575 161L1573 164L1551 169L1549 172L1518 179L1517 182L1502 185Z", "M1876 180L1979 188L1987 182L1987 179L2005 155L2155 161L2175 165L2177 161L2177 141L2109 136L2076 136L2064 133L2031 133L2031 131L1993 130L1986 143L1969 164L1954 161L1942 162L1939 160L1924 161L1912 158L1879 157Z", "M2189 141L2189 165L2247 167L2251 169L2251 268L2273 268L2273 149L2265 146Z", "M2251 277L2251 502L2253 504L2271 504L2273 502L2273 277Z"];
+const LP=[[270,122,'m'],[740,36,'m'],[975,36,'m'],[1150,205,'e'],[1380,300,'m'],[1690,118,'m'],[2030,105,'m'],[2235,235,'e'],[2232,400,'e']];
 function plan(sel,mini,hl){
-  const L=SEC.map((d,i)=>{const k=i+1,on=k===sel,c=on?'#000':mini?'#bdbdbd':hl&&!hl.has(k)?'#e2e2e2':'#8c8c8c';
-    return `<g ${mini?'':`data-a='sec'`} data-s='${k}'>${mini?'':`<path d='${d}' fill='none' stroke='transparent' stroke-width='120'/>`}<path d='${d}' fill='none' stroke='${c}' stroke-width='${mini?60:30}' pointer-events='none'/>${mini?'':`<text x='${LP[i][0]}' y='${LP[i][1]}' text-anchor='middle' font-size='54' fill='#777' pointer-events='none'>${k}</text>`}</g>`}).join('');
-  return `<svg ${mini?`class='mp'`:`id='plan' class='pl'`} viewBox='${mini?'0 0 2070 480':'40 -15 1990 495'}' role='img' aria-label='Plan de la salle'>${L}</svg>`;
+  const L=SEC.map((d,i)=>{const k=i+1,on=Array.isArray(sel)?sel.includes(k):k===sel,c=on?'#000':mini?'#bdbdbd':hl&&!hl.has(k)?'#e2e2e2':'#8c8c8c';
+    return `<g ${mini?'':`data-a='sec'`} data-s='${k}'>${mini?'':`<path d='${d}' fill='transparent' stroke='transparent' stroke-width='110' stroke-linejoin='round'/>`}<path d='${d}' fill='${c}' stroke='${c}' stroke-width='${mini?18:4}' stroke-linejoin='round' pointer-events='none'/>${mini?'':`<text x='${LP[i][0]}' y='${LP[i][1]}' text-anchor='${LP[i][2]==='e'?'end':'middle'}' font-size='64' fill='#777' pointer-events='none'>${k}</text>`}</g>`}).join('');
+  return `<svg ${mini?`class='mp'`:`id='plan' class='pl'`} viewBox='${mini?'50 20 2250 500':'50 -35 2250 560'}' role='img' aria-label='Plan de la salle'>${L}</svg>`;
 }
 const STAR=Array.from({length:32},(_,i)=>{const a=i*Math.PI/16,r=i%2?15.5:20;return (20+r*Math.cos(a)).toFixed(1)+','+(20+r*Math.sin(a)).toFixed(1)}).join(' ');
 function thumb(s,p){return `<span class='tw'>${thumb0(s,p)}${Date.now()-p.t<6048e5?`<svg class='nw' viewBox='0 0 40 40' role='img' aria-label='Nouveau bloc'><polygon points='${STAR}' fill='#ff1fa5'/></svg>`:''}</span>`}
@@ -104,7 +105,7 @@ function thumb0(s,p){
 function item(p,s){
   const d=new Date(p.t),dj=d.getDate()===1?'1er':d.getDate(),tg=p.tags||[];
   const when='le '+dj+' '+d.toLocaleDateString('fr-FR',{month:'long'})+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');
-  return `<span class='sn' style='color:${p.color==='blanc'||p.color==='jaune'?'#888':rc(p.color)}'>${num(p.sid)}</span>${thumb(s,p)}<div class='mt'>${nm(p)?`<div class='nm'>${esc(nm(p))}</div>`:''}<div class='by'>${p.by?'par '+esc(p.by)+' ':''}${when}${(p.likes||[]).length?` <span class='lc'>${heart(1,13)} ${p.likes.length}</span>`:''}</div>${tg.length?`<div class='tgs'>${tg.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}</div>${plan(num(p.sid),true)}`;
+  return `<span class='sn' style='color:${p.color==='blanc'||p.color==='jaune'?'#888':rc(p.color)}'>${secsOf(p).join('·')}</span>${thumb(s,p)}<div class='mt'>${nm(p)?`<div class='nm'>${esc(nm(p))}</div>`:''}<div class='by'>${p.by?'par '+esc(p.by)+' ':''}${when}${(p.likes||[]).length?` <span class='lc'>${heart(1,13)} ${p.likes.length}</span>`:''}</div>${tg.length?`<div class='tgs'>${tg.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}</div>${plan(secsOf(p),true)}`;
 }
 const opKey=p=>(p.by||'').trim().toLowerCase();
 const ops=()=>{const m={};P.forEach(p=>{const k=opKey(p);if(!k)return;m[k]=m[k]||{n:p.by.trim(),c:0};m[k].c++});return Object.entries(m).sort((a,b)=>b[1].c-a[1].c||a[1].n.localeCompare(b[1].n,'fr'))};
@@ -130,8 +131,8 @@ function swatches(act,cur,f){return `<div class='cb${f?' f':''}'>`+Object.keys(C
 
 function vHome(){
   const sel=cur();
-  const hl=(v.cf||nfil())?new Set(P.filter(pass).map(p=>num(p.sid))):null;
-  const l=P.filter(p=>(!v.sn||(sel&&p.sid===sel.id))&&pass(p)).sort((a,b)=>v.so==='old'?a.t-b.t:b.t-a.t);
+  const hl=(v.cf||nfil())?new Set(P.filter(pass).flatMap(secsOf)):null;
+  const l=P.filter(p=>(!v.sn||secsOf(p).includes(v.sn))&&pass(p)).sort((a,b)=>v.so==='old'?a.t-b.t:b.t-a.t);
   TT=l.length+' bloc'+(l.length>1?'s':'')+(v.sn?' · Secteur '+v.sn:'');
   let h=`<div class='cd'>${plan(v.sn,false,hl)}`;
   h+=`<div class='sr'><span>${v.sn?'Secteur '+v.sn:'Touche un secteur'} <small class='mut'>· ${l.length} bloc${l.length>1?'s':''}</small></span>${v.sn?`<button class='x' data-a='sec' data-s='${v.sn}' aria-label='Désélectionner'>✕</button>`:''}</div>`;
@@ -152,7 +153,7 @@ function photo(s){
   let o='',b='';
   H.filter(h=>h.sid===s.id).forEach(h=>{
     const r=sel[h.id],on=ed&&v.hs===h.id;if(!r&&!cr&&!ed)return;
-    if(h.p){o+=r?poly(h,`stroke:${col};stroke-width:1.6;fill:${col}33`):poly(h,on?'stroke:#007BC4;stroke-width:4;fill:rgba(0,123,196,.3)':ed?'stroke:#007BC4;stroke-width:1.5;fill:rgba(255,255,255,.1)':'stroke:#fff;stroke-width:1.5;fill:rgba(255,255,255,.08)')}
+    if(h.p){o+=r?poly(h,`stroke:${col};stroke-width:${key==='blanc'?2.2:1.6};fill:${key==='blanc'?'rgba(255,255,255,.4)':col+'33'}`):poly(h,on?'stroke:#007BC4;stroke-width:4;fill:rgba(0,123,196,.3)':ed?'stroke:#007BC4;stroke-width:1.5;fill:rgba(255,255,255,.1)':'stroke:#fff;stroke-width:1.5;fill:rgba(255,255,255,.08)')}
     else b+=`<i class='d' data-a='hold' data-id='${h.id}' style='left:${h.x}%;top:${h.y}%;border-color:${r?col:on?'#007BC4':'#fff'}'></i>`;
     if(r&&BG[r]){let x0=h.x-2,x1=h.x+2;if(h.p){const xs=h.p.split(' ').map(q=>+q.split(',')[0]);x0=Math.min(...xs);x1=Math.max(...xs)}
       const lf=x1>84,pos=((cr?cr.lo:p&&p.lo)||{})[h.id],mv=cr?' mv':'';
@@ -164,7 +165,7 @@ function photo(s){
   let fg='';
   if(p){const cs=H.filter(h=>sel[h.id]).map(h=>h.p?`<polygon points='${h.p.split(' ').map(q=>q.split(',').map(z=>(z/100).toFixed(4)).join(',')).join(' ')}'/>`:`<ellipse cx='${h.x/100}' cy='${h.y/100}' rx='.03' ry='.03'/>`).join('');
     fg=`<svg width='0' height='0' style='position:absolute' aria-hidden='true'><clipPath id='cp' clipPathUnits='objectBoundingBox'>${cs}</clipPath></svg><img class='fg' src='${esc(s.img)}' alt=''>`}
-  return `<div class='ph${dr?' dm':''}${p?' sd':''}' data-a='img'><img class='bg' src='${esc(s.img)}' alt='Photo du secteur ${num(s.id)}'>${fg}<svg class='ov' viewBox='0 0 100 100' preserveAspectRatio='none'>${o}</svg>${b}</div>`;
+  return `<div class='ph${dr?' dm':''}${p?' sd':''}' data-a='img'><img class='bg' src='${esc(s.img)}' alt='${s.custom?'Photo du bloc':'Photo du secteur '+num(s.id)}'>${fg}<svg class='ov' viewBox='0 0 100 100' preserveAspectRatio='none'>${o}</svg>${b}</div>`;
 }
 
 const IC={pal:`<path d='M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-.7-.4-1.2-.4-1.9 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8.5-9-8.5z'/><circle cx='7.5' cy='11' r='1'/><circle cx='10' cy='7' r='1'/><circle cx='15' cy='7.5' r='1'/>`,cal:`<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M3 10h18M8 3v4M16 3v4'/>`,tool:`<path d='M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z'/>`,str:`<path d='M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12'/>`,pin:`<path d='M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z'/><circle cx='12' cy='10' r='2.5'/>`,hold:`<circle cx='8' cy='8' r='3'/><circle cx='16' cy='12' r='3'/><circle cx='9' cy='17' r='2.5'/>`};
@@ -175,22 +176,25 @@ function info(p){
   const d=new Date(p.t),hs=Object.values(p.holds||{}),c=r=>hs.filter(x=>x===r).length,tg=p.tags||[];
   const parts=[c('start')?c('start')+' départ'+(c('start')>1?'s':''):'',c('foot')?c('foot')+' pied seulement':'',c('finish')?'top':''].filter(Boolean);
   const R=(i,l,x)=>`<div class='ir'>${ico(i)}<div><div class='il'>${l}</div><div class='iv'>${x}</div></div></div>`;
-  return `<div class='cd info'>`+R('tool','Ouvreur',esc(p.by||'Inconnu'))+R('cal','Ouvert le',esc(d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))+` <span class='mut'>· ${ago(p.t)}</span>`)+(tg.length?R('str','Style',tg.map(t=>`<span class='tg2'>#${esc(t)}</span>`).join(' ')):'')+R('pal','Couleur des prises',p.mc?'Multicolore':'Unie')+R('pin','Secteur',num(p.sid))+R('hold','Prises',hs.length+(parts.length?` <span class='mut'>· ${parts.join(' · ')}</span>`:''))+`</div>`}
+  return `<div class='cd info'>`+R('tool','Ouvreur',esc(p.by||'Inconnu'))+R('cal','Ouvert le',esc(d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))+` <span class='mut'>· ${ago(p.t)}</span>`)+(tg.length?R('str','Style',tg.map(t=>`<span class='tg2'>#${esc(t)}</span>`).join(' ')):'')+R('pal','Couleur des prises',p.mc?'Multicolore':'Unie')+R('pin',secsOf(p).length>1?'Secteurs':'Secteur',secsOf(p).join(', '))+R('hold','Prises',hs.length+(parts.length?` <span class='mut'>· ${parts.join(' · ')}</span>`:''))+`</div>`}
 function vProb(){
   const p=P.find(x=>x.id===v.pid);if(!p){v.n='home';return vHome()}
-  const s=S.find(x=>x.id===p.sid)||{};TT=nm(p)||'Secteur '+num(p.sid);
+  const s=S.find(x=>x.id===p.sid)||{};TT=nm(p)||'Secteur '+secsOf(p).join('-');
   return `<div class='it' style='cursor:default'>${item(p,s)}</div><div class='pw'>${photo(s)}</div>${info(p)}<div class='bt2'>${(()=>{const n=(p.likes||[]).length,on=(p.likes||[]).includes(me.id);return `<button class='lk' data-a='like' aria-pressed='${on}' aria-label='J’aime'>${heart(on,26)}<span>${n||'J’aime'}</span></button>`})()}${isDev?`<button class='tx' data-a='ebloc' data-p='${p.id}'>Modifier</button>`:''}${isDev||p.uid===me.id?`<button class='tx dg' data-a='delP' data-p='${p.id}'>Supprimer</button>`:''}</div>`;
 }
+function secChips(c){const a=c.secs||[];return `<div class='mut'>Secteurs couverts par la photo</div><div class='tgc'>${SEC.map((_,i)=>`<button class='tg${a.includes(i+1)?' on':''}' data-a='csec' data-k='${i+1}' aria-pressed='${a.includes(i+1)}'>${i+1}</button>`).join('')}</div>`}
 function vCreate(){
   const s=S.find(x=>x.id===v.sid),c=v.cr;if(!s||!c){v.n='home';return vHome()}
-  TT=(c.id?'Modifier le bloc':'Nouveau bloc')+' · Secteur '+num(s.id);
-  return photo(s)+`<div class='cd'>${swatches('cc',k=>c.color===k,1)}<div class='row'>`+Object.keys(LBL).map(k=>`<button class='${v.tool===k?'on':''}' aria-pressed='${v.tool===k}' data-a='tool' data-t='${k}'>${LBL[k]}</button>`).join('')+`</div><p class='mut'>Choisis la couleur, puis touche les prises du bloc (re-touche pour retirer). Pour un départ, un pied seulement ou un top, choisis d’abord le type puis touche la prise ; re-touche le type pour revenir aux prises normales. Fais glisser les pastilles D, P et TOP pour les replacer si elles gênent. ${Object.keys(c.sel).length} prise(s).</p><div class='mut'>Couleur des prises (unie par défaut)</div><div class='row'><button class='${c.mc?'':'on'}' data-a='mc' data-m='u' aria-pressed='${!c.mc}'>Unie</button><button class='${c.mc?'on':''}' data-a='mc' data-m='m' aria-pressed='${!!c.mc}'>Multicolore</button></div>${tagsUI(c)}${isDev?`<div class='row'><label class='mut'>Date <input id='bd' type='date' value='${esc(c.date||'')}'></label></div>`:''}<div class='row'><input id='bw' placeholder='Ton prénom (obligatoire)' autocomplete='off' maxlength='30' value='${esc(c.by||'')}'><input id='bn' placeholder='Nom du bloc (facultatif)' value='${esc(c.name)}'><button class='yb' data-a='save'>${c.id?'Enregistrer les modifications':'Enregistrer'}</button><button data-a='cancel'>Annuler</button></div></div>`;
+  TT=(c.id?'Modifier le bloc':'Nouveau bloc')+' · '+(s.custom?'Photo personnalisée':'Secteur '+num(s.id));
+  const ph=isDev?`<div class='cd'><div class='row'><b>Photo</b><span class='mut'>${s.custom?'personnalisée':'du secteur'}</span><label class='btn'><button onclick="this.nextElementSibling.click()">Importer une autre photo</button><input id='cf' type='file' accept='image/*' hidden></label>${s.custom?`<button data-a='cedit'>Prises de la photo</button>${c.id?'':`<button data-a='cback'>Photo du secteur</button>`}`:''}</div>${s.custom?secChips(c):''}<div class='mut' id='st'>${esc(v.note)}</div></div>`:'';
+  return photo(s)+ph+`<div class='cd'>${swatches('cc',k=>c.color===k,1)}<div class='row'>`+Object.keys(LBL).map(k=>`<button class='${v.tool===k?'on':''}' aria-pressed='${v.tool===k}' data-a='tool' data-t='${k}'>${LBL[k]}</button>`).join('')+`</div><p class='mut'>Choisis la couleur, puis touche les prises du bloc (re-touche pour retirer). Pour un départ, un pied seulement ou un top, choisis d’abord le type puis touche la prise ; re-touche le type pour revenir aux prises normales. Fais glisser les pastilles D, P et TOP pour les replacer si elles gênent. ${Object.keys(c.sel).length} prise(s).</p><div class='mut'>Couleur des prises (unie par défaut)</div><div class='row'><button class='${c.mc?'':'on'}' data-a='mc' data-m='u' aria-pressed='${!c.mc}'>Unie</button><button class='${c.mc?'on':''}' data-a='mc' data-m='m' aria-pressed='${!!c.mc}'>Multicolore</button></div>${tagsUI(c)}${isDev?`<div class='row'><label class='mut'>Date <input id='bd' type='date' value='${esc(c.date||'')}'></label></div>`:''}<div class='row'><input id='bw' placeholder='Ton prénom (obligatoire)' autocomplete='off' maxlength='30' value='${esc(c.by||'')}'><input id='bn' placeholder='Nom du bloc (facultatif)' value='${esc(c.name)}'><button class='yb' data-a='save'>${c.id?'Enregistrer les modifications':'Enregistrer'}</button><button data-a='cancel'>Annuler</button></div></div>`;
 }
 function vEdit(){
   const s=S.find(x=>x.id===v.sid);if(!s||!isDev){v.n='home';return vHome()}
-  TT='Prises · Secteur '+num(s.id);const n=(v.cand||[]).length,dr=v.em==='draw';
+  TT='Prises · '+(s.custom?'photo personnalisée':'Secteur '+num(s.id));const n=(v.cand||[]).length,dr=v.em==='draw';
   let h=photo(s)+`<div class='cd'>`;
   h+=`<div class='row'><button class='yb' data-a='detect'>Détecter les prises</button><label class='mut'>Sensibilité <input id='sens' type='range' min='15' max='90' value='${v.sens}'></label>${n?`<button class='yb' data-a='valid'>Valider ${n} prises</button><button data-a='clr'>Effacer</button>`:''}</div>`;
+  if(s.custom&&v.cr)h+=secChips(v.cr)+`<div class='row'><button class='yb' data-a='reprise'>Reprendre les prises des secteurs</button><button class='yb' data-a='cdone'>Terminé : choisir les prises du bloc</button></div>`;
   h+=`<div class='row'><button class='${dr?'':'on'}' data-a='em' data-m='auto'>Clic : détourage auto</button><button class='${dr?'on':''}' data-a='em' data-m='draw'>Tracer à la main</button><label class='mut'>Tolérance <input id='tol' type='range' min='15' max='90' value='${v.tol}'></label></div>`;
   if(dr)h+=`<div class='row'><button class='yb' data-a='dfin'>Terminer le contour (${v.dp.length} pts)</button><button data-a='dundo'>Retirer le dernier point</button></div>`;
   if(v.hs)h+=`<div class='row'><button data-a='redraw'>Redessiner le contour de la prise</button><button class='dg' data-a='delh'>Supprimer la prise</button></div>`;
@@ -284,16 +288,49 @@ async function detect(){
   }catch(e){v.note='Analyse impossible : '+(e.message||e);return null}
 }
 
+/* Recalage : retrouve la transformation (échelle, rotation, translation) entre deux photos
+   en comparant les positions des prises, puis on s'en sert pour reprendre les prises déjà détourées */
+function sim(pr){const n=pr.length;let ax=0,ay=0,bx=0,by=0;pr.forEach(([a,b])=>{ax+=a[0];ay+=a[1];bx+=b[0];by+=b[1]});ax/=n;ay/=n;bx/=n;by/=n;
+  let sc=0,ss=0,den=0;pr.forEach(([a,b])=>{const x=a[0]-ax,y=a[1]-ay,u=b[0]-bx,w=b[1]-by;sc+=x*u+y*w;ss+=x*w-y*u;den+=x*x+y*y});
+  const c=sc/den,s=ss/den;return{c,s,tx:bx-(c*ax-s*ay),ty:by-(s*ax+c*ay)}}
+function register(A,B,tol,W,H){
+  if(A.length<4||B.length<4)return null;
+  const cell=tol*2,G=new Map(),K=(i,j)=>i+','+j;
+  B.forEach((b,i)=>{const k=K(Math.floor(b[0]/cell),Math.floor(b[1]/cell));if(!G.has(k))G.set(k,[]);G.get(k).push(i)});
+  const near=(x,y)=>{const cx=Math.floor(x/cell),cy=Math.floor(y/cell);let bi=-1,bd=tol*tol;
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=G.get(K(cx+i,cy+j));if(l)for(const q of l){const d=(B[q][0]-x)**2+(B[q][1]-y)**2;if(d<bd){bd=d;bi=q}}}return bi};
+  const score=(c,s,tx,ty,L)=>{let n=0;for(let i=0;i<L;i++){const a=A[i];if(near(c*a[0]-s*a[1]+tx,s*a[0]+c*a[1]+ty)>=0)n++}return n};
+  const sub=Math.min(A.length,30),pairs=[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let t=0;t<600&&pairs.length<60;t++){const i=Math.floor(rnd()*B.length),j=Math.floor(rnd()*B.length);if(i!==j&&Math.hypot(B[i][0]-B[j][0],B[i][1]-B[j][1])>tol*6)pairs.push([i,j])}
+  const As=A.map((a,i)=>[a,i]).sort((p,q)=>(p[1]*7919%A.length)-(q[1]*7919%A.length)).map(p=>p[0]),A0=A;A=As;
+  let best=null;
+  for(const[i,j]of pairs){const b1=B[i],b2=B[j],dB=Math.hypot(b2[0]-b1[0],b2[1]-b1[1]),aB=Math.atan2(b2[1]-b1[1],b2[0]-b1[0]);
+    for(let p=0;p<A.length;p++)for(let q=0;q<A.length;q++){if(p===q)continue;const a1=A[p],a2=A[q],dA=Math.hypot(a2[0]-a1[0],a2[1]-a1[1]);if(!dA)continue;
+      const sc=dB/dA;if(sc<.4||sc>2.5)continue;let th=aB-Math.atan2(a2[1]-a1[1],a2[0]-a1[0]);th=Math.atan2(Math.sin(th),Math.cos(th));if(Math.abs(th)>.45)continue;
+      const c=sc*Math.cos(th),s=sc*Math.sin(th),tx=b1[0]-(c*a1[0]-s*a1[1]),ty=b1[1]-(s*a1[0]+c*a1[1]);
+      const pre=score(c,s,tx,ty,sub);if(best&&pre<best.pre*.6)continue;
+      const n=score(c,s,tx,ty,A.length);if(!best||n>best.n)best={n,c,s,tx,ty,pre}}}
+  if(!best)return null;
+  let T=best;
+  for(let k=0;k<3;k++){const pr=[];for(const a of A){const q=near(T.c*a[0]-T.s*a[1]+T.tx,T.s*a[0]+T.c*a[1]+T.ty);if(q>=0)pr.push([a,B[q]])}if(pr.length<4)break;T=sim(pr)}
+  T.n=score(T.c,T.s,T.tx,T.ty,A.length);
+  T.in=0;for(const a of A){const x=T.c*a[0]-T.s*a[1]+T.tx,y=T.s*a[0]+T.c*a[1]+T.ty;if(x>tol&&x<W-tol&&y>tol&&y<H-tol)T.in++}
+  return T}
+function dropCustom(c){if(!c||!c.csid||c.id)return;const id=c.csid;H.filter(h=>h.sid===id).forEach(h=>db.doc('holds/'+h.id).delete().catch(()=>{}));db.doc('sectors/'+id).delete().catch(()=>{});S=S.filter(x=>x.id!==id)}
+
 /* Actions */
 const A={
-  back:()=>{if(v.n==='home')return;if(v.n==='create'&&v.cr&&v.cr.id){v.cr=null;v.n='prob';return}v.n='home';v.pid=null;v.cr=null;v.cand=null;v.hs=null;v.em='auto';v.dp=[];v.note=''},
+  back:()=>{if(v.n==='home')return;
+    if(v.n==='edit'&&v.cr&&(S.find(x=>x.id===v.sid)||{}).custom){v.n='create';v.cand=null;v.hs=null;v.em='auto';v.dp=[];return}
+    if(v.n==='create'&&v.cr&&v.cr.id){v.cr=null;v.n='prob';return}
+    dropCustom(v.cr);v.n='home';v.pid=null;v.cr=null;v.cand=null;v.hs=null;v.em='auto';v.dp=[];v.note=''},
   sec:e=>{const k=+e.dataset.s;v.sn=v.sn===k?null:k},
   cf:e=>{const c=e.dataset.c;v.cf=v.cf===c?null:c},
   reset:()=>{v.cf=null;v.sn=null;v.fst=[];v.fmc=null;v.fop=[];v.fd=null},
   open:e=>{v.pid=e.dataset.p;v.n='prob'},
-  new:()=>{v.sid=cur().id;v.tool='hand';v.cr={sel:{},name:'',by:'',tags:[],lo:{},mc:false,color:'jaune',date:iso(new Date())};v.n='create'},
-  ebloc:e=>{const p=P.find(x=>x.id===e.dataset.p);v.sid=p.sid;v.tool='hand';v.cr={id:p.id,sel:{...(p.holds||{})},name:nm(p),by:p.by||'',tags:[...(p.tags||[])],lo:{...(p.lo||{})},mc:!!p.mc,color:p.color||'jaune',date:iso(new Date(p.t)),t0:p.t};v.n='create'},
-  cancel:()=>{const id=v.cr&&v.cr.id;v.cr=null;v.n=id?'prob':'home'},
+  new:()=>{v.sid=cur().id;v.tool='hand';v.cr={sel:{},name:'',by:'',tags:[],lo:{},mc:false,secs:null,csid:null,color:'jaune',date:iso(new Date())};v.n='create'},
+  ebloc:e=>{const p=P.find(x=>x.id===e.dataset.p);v.sid=p.sid;v.tool='hand';v.cr={id:p.id,sel:{...(p.holds||{})},name:nm(p),by:p.by||'',tags:[...(p.tags||[])],lo:{...(p.lo||{})},mc:!!p.mc,secs:p.secs?[...p.secs]:null,csid:(S.find(x=>x.id===p.sid)||{}).custom?p.sid:null,color:p.color||'jaune',date:iso(new Date(p.t)),t0:p.t};v.n='create'},
+  cancel:()=>{const c=v.cr,id=c&&c.id;dropCustom(c);v.cr=null;v.n=id?'prob':'home'},
   tg:e=>{const t=e.dataset.t,a=v.cr.tags;v.cr.tags=a.includes(t)?a.filter(x=>x!==t):[...a,t]},
   addtg:()=>{const t=normTag($('#tn').value);if(t&&!v.cr.tags.includes(t)&&v.cr.tags.length<8)v.cr.tags.push(t)},
   noop:()=>{},fopen:()=>{v.fp=true},fpx:()=>{v.fp=false},
@@ -316,9 +353,37 @@ const A={
     let t=c.t0||Date.now();
     if(isDev&&c.date){const nd=new Date(c.date+'T12:00:00');if(!isNaN(nd)&&(!c.t0||iso(new Date(c.t0))!==c.date))t=nd.getTime()}
     const base={name:c.name.trim(),color:c.color,by:c.by.trim().slice(0,30),holds:c.sel,tags:c.tags,lo:c.lo||{},mc:!!c.mc,t};
+    const sd=S.find(x=>x.id===v.sid);if(sd&&sd.custom){if(!(c.secs||[]).length){alert('Indique les secteurs couverts par la photo.');return}base.secs=[...c.secs].sort((a,b)=>a-b)}
     if(c.id){v.cr=null;v.n='prob';await db.doc('problems/'+c.id).update(base);return}
     v.cr=null;v.n='home';await db.collection('problems').add({sid:v.sid,uid:me.id,...base})},
-  delP:async e=>{await db.doc('problems/'+e.dataset.p).delete();v.n='home';v.pid=null},
+  delP:async e=>{const p=P.find(x=>x.id===e.dataset.p),s=p&&S.find(x=>x.id===p.sid);v.n='home';v.pid=null;await db.doc('problems/'+e.dataset.p).delete();
+    if(s&&s.custom){H.filter(h=>h.sid===s.id).forEach(h=>db.doc('holds/'+h.id).delete().catch(()=>{}));db.doc('sectors/'+s.id).delete().catch(()=>{})}},
+  csec:e=>{const k=+e.dataset.k,a=v.cr.secs||[];v.cr.secs=(a.includes(k)?a.filter(x=>x!==k):[...a,k]).sort((x,y)=>x-y)},
+  cedit:()=>{v.n='edit';v.note=''},
+  cdone:()=>{v.n='create';v.cand=null;v.hs=null;v.em='auto';v.dp=[]},
+  cback:()=>{const c=v.cr;dropCustom(c);v.sid=c.sid0||v.sid;c.csid=null;c.secs=null;c.sel={};v.note=''},
+  cphoto:async f=>{const u=await up(f);if(!u)return;const c=v.cr,o=S.find(x=>x.id===v.sid);
+    if(o&&o.custom){H.filter(h=>h.sid===o.id).forEach(h=>db.doc('holds/'+h.id).delete().catch(()=>{}));await db.doc('sectors/'+o.id).update({img:u});o.img=u;c.sel={}}
+    else{c.sid0=v.sid;c.secs=c.secs||(v.sn?[v.sn]:[]);const r=await db.collection('sectors').add({custom:true,img:u,secs:c.secs});S.push({id:r.id,custom:true,img:u,secs:c.secs});v.sid=r.id;c.csid=r.id;c.sel={}}
+    v.n='edit';v.em='auto';v.cand=null;v.note='Photo importée : détecte les prises, reprends celles des secteurs, ou touche-les une à une.'},
+  reprise:async()=>{const c=v.cr,s=S.find(z=>z.id===v.sid);
+    if(!c||!(c.secs||[]).length){v.note='Choisis d’abord les secteurs couverts par la photo.';return}
+    v.note='Analyse…';render();await new Promise(r=>setTimeout(r,30));
+    const Bc=await detect();if(!Bc)return;
+    const Pc=await pix(s),B=Bc.map(q=>[q.x/100*Pc.w,q.y/100*Pc.h]),tol=Pc.w*.02,out=[],msg=[];
+    for(const k of c.secs){const sd=S.find(x=>x.n===k&&x.img),hs=sd?H.filter(h=>h.sid===sd.id&&h.p):[];
+      if(!sd){msg.push('secteur '+k+' : pas de photo');continue}
+      if(hs.length<4){msg.push('secteur '+k+' : pas assez de prises enregistrées');continue}
+      const Ps=await pix(sd),T=register(hs.map(h=>[h.x/100*Ps.w,h.y/100*Ps.h]),B,tol,Pc.w,Pc.h);
+      if(!T||T.n<10||T.n<.5*T.in){msg.push('secteur '+k+' : alignement impossible');continue}
+      const f=(x,y)=>{const X=x/100*Ps.w,Y=y/100*Ps.h;return[(T.c*X-T.s*Y+T.tx)/Pc.w*100,(T.s*X+T.c*Y+T.ty)/Pc.h*100]};let m=0;
+      hs.forEach(h=>{const[x,y]=f(h.x,h.y);if(x<1||x>99||y<1||y>99)return;
+        const p=h.p.split(' ').map(q=>{const[a,b]=q.split(',').map(Number),r=f(a,b);return r.map(z=>Math.max(0,Math.min(100,z)).toFixed(1)).join(',')}).join(' ');
+        out.push({x:+x.toFixed(1),y:+y.toFixed(1),p});m++});
+      msg.push('secteur '+k+' : '+m+' prises reprises ('+T.n+' points concordants)')}
+    const ex=H.filter(h=>h.sid===v.sid),res=[];
+    out.forEach(o=>{if(!ex.some(h=>Math.hypot(h.x-o.x,h.y-o.y)<1.5)&&!res.some(r=>Math.hypot(r.x-o.x,r.y-o.y)<1.5))res.push(o)});
+    v.cand=res;v.note=msg.join(' · ')+'. Vérifie, écarte les erreurs puis valide.'},
   edit:()=>{v.sid=cur().id;v.n='edit';v.note=''},
   delS:async()=>{if(!confirm('Supprimer ce secteur, ses prises et ses blocs ?'))return;const sid=cur().id;v.sn=null;
     await Promise.all([db.doc('sectors/'+sid).delete(),...H.filter(h=>h.sid===sid).map(h=>db.doc('holds/'+h.id).delete()),...P.filter(p=>p.sid===sid).map(p=>db.doc('problems/'+p.id).delete())])},
@@ -361,6 +426,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='sens')v.sens=+e.target.value;if(e.target.id==='tol')v.tol=+e.target.value;
   if(e.target.id==='bn'&&v.cr)v.cr.name=e.target.value;if(e.target.id==='bw'&&v.cr)v.cr.by=e.target.value;if(e.target.id==='bd'&&v.cr)v.cr.date=e.target.value});
 document.addEventListener('change',async e=>{
+  if(e.target.id==='cf'&&e.target.files[0]&&v.cr){await A.cphoto(e.target.files[0]);render()}
   if(e.target.id==='so'){v.so=e.target.value;render()}
   if(e.target.id==='rf'&&e.target.files[0]){const u=await up(e.target.files[0]);if(u)await db.doc('sectors/'+v.sid).update({img:u})}});
 
@@ -369,7 +435,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const wrap=r=>({docs:r.map(x=>({id:x.id,data:()=>x.data}))});
 db={
   collection:c=>({
-    add:async d=>{const{error}=await sb.from('kv').insert({coll:c,data:d});if(error){alert('Refusé : '+error.message);throw error}},
+    add:async d=>{const{data,error}=await sb.from('kv').insert({coll:c,data:d}).select('id').single();if(error){alert('Refusé : '+error.message);throw error}return{id:data.id}},
     onSnapshot:(cb,er)=>{const load=async()=>{const{data,error}=await sb.from('kv').select('id,data').eq('coll',c);error?er&&er(error):cb(wrap(data))};load();
       sb.channel('r-'+c).on('postgres_changes',{event:'*',schema:'public',table:'kv',filter:'coll=eq.'+c},load).subscribe();setInterval(load,20000)}
   }),
